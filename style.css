@@ -1,0 +1,63 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  background: #0f172a;
+  color: #f1f5f9;
+}
+
+.center {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+}
+
+#scare-btn {
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 16px 40px;
+  border: none;
+  border-radius: 12px;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+#scare-btn:hover { background: #2563eb; transform: scale(1.05); }
+#scare-btn:active { transform: scale(0.97); }
+
+/* Jumpscare: görünürlüğü JS kontrol eder (display), burada sadece görünüm var */
+#jumpscare {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#jumpscare img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* tam ekran doldurmak istersen: cover */
+  animation: zoom 0.12s infinite alternate, shake 0.06s infinite;
+}
+
+@keyframes zoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.35); }
+}
+@keyframes shake {
+  0%   { translate: 0 0; }
+  25%  { translate: -12px 8px; }
+  50%  { translate: 10px -10px; }
+  75%  { translate: -8px -6px; }
+  100% { translate: 12px 10px; }
+}
