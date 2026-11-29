@@ -1,13 +1,17 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getCategory, getEventById } from '../data/events.js'
 import { formatDateLong, formatTime } from '../utils/format.js'
 import { useJoinedEvents } from '../context/JoinedEventsContext.jsx'
 import { downloadEventIcs } from '../utils/calendar.js'
 import QrAttendance from '../components/QrAttendance.jsx'
+import JoinDialog from '../components/JoinDialog.jsx'
+import EventComments from '../components/EventComments.jsx'
 
 export default function EventDetail() {
   const { id } = useParams()
   const { isJoined, toggleJoined } = useJoinedEvents()
+  const [joinOpen, setJoinOpen] = useState(false)
   const event = getEventById(id)
 
   if (!event) {
@@ -28,6 +32,7 @@ export default function EventDetail() {
   const attending = event.attendees + (joined ? 1 : 0)
   const remaining = event.capacity - attending
   const percent = Math.min(100, Math.round((attending / event.capacity) * 100))
+  const isAttended = localStorage.getItem(`kampus_attended_${event.id}`) === 'true'
 
   return (
     <div className="page detail-page">
@@ -76,6 +81,8 @@ export default function EventDetail() {
               <p key={i}>{paragraph}</p>
             ))}
           </div>
+
+          <EventComments eventId={event.id} />
         </article>
 
         <aside className="detail-aside">
@@ -105,10 +112,36 @@ export default function EventDetail() {
                 type="button"
                 className="btn btn-primary btn-block"
                 disabled={remaining <= 0}
-                onClick={() => toggleJoined(event.id)}
+                onClick={() => setJoinOpen(true)}
               >
                 {remaining <= 0 ? 'Kontenjan doldu' : 'Katıl'}
               </button>
+            )}
+
+            {joined && (
+              <div style={{ marginTop: '0.75rem', textAlign: 'center' }}>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    padding: '0.3rem 0.75rem',
+                    borderRadius: '999px',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    background: isAttended ? '#dcfce7' : '#fef3c7',
+                    color: isAttended ? '#166534' : '#92400e',
+                  }}
+                >
+                  {isAttended ? '✅ Yoklama: Geldi' : '⏳ Yoklama Bekleniyor'}
+                </span>
+                <div style={{ marginTop: '0.4rem' }}>
+                  <Link
+                    to={`/yoklama/${event.id}`}
+                    style={{ fontSize: '0.85rem', color: '#2563eb', fontWeight: 500 }}
+                  >
+                    Yoklama sayfasına git →
+                  </Link>
+                </div>
+              </div>
             )}
 
             <button
@@ -130,6 +163,15 @@ export default function EventDetail() {
           </div>
         </aside>
       </div>
+
+      <JoinDialog
+        event={event}
+        open={joinOpen}
+        onClose={() => setJoinOpen(false)}
+        onConfirm={() => {
+          if (!joined) toggleJoined(event.id)
+        }}
+      />
     </div>
   )
 }
