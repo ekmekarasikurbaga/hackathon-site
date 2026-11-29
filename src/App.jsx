@@ -12,6 +12,7 @@ import Home from './pages/Home.jsx'
 import EventDetail from './pages/EventDetail.jsx'
 import MyEvents from './pages/MyEvents.jsx'
 import ClubPage from './pages/ClubPage.jsx'
+import AttendancePage from './pages/AttendancePage.jsx'
 import { JoinedEventsProvider } from './context/JoinedEventsContext.jsx'
 
 function ScrollToTop() {
@@ -37,7 +38,6 @@ export default function App() {
                 <NavLink to="/" end>
                   Etkinlikler
                 </NavLink>
-                <NavLink to="/kulupler">Kulüpler</NavLink>
                 <NavLink to="/etkinliklerim">Etkinliklerim</NavLink>
               </nav>
             </div>
@@ -47,9 +47,9 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/etkinlik/:id" element={<EventDetail />} />
-              <Route path="/kulupler" element={<ClubPage />} />
-              <Route path="/kulup/:clubName" element={<ClubPage />} />
               <Route path="/etkinliklerim" element={<MyEvents />} />
+              <Route path="/kulup/:clubName" element={<ClubPage />} />
+              <Route path="/yoklama/:eventId" element={<AttendancePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
