@@ -1,0 +1,112 @@
+import { Link, useParams } from 'react-router-dom'
+import { getCategory, getEventById } from '../data/events.js'
+import { formatDateLong, formatTime } from '../utils/format.js'
+import { useJoinedEvents } from '../context/JoinedEventsContext.jsx'
+
+export default function EventDetail() {
+  const { id } = useParams()
+  const { isJoined, toggleJoined } = useJoinedEvents()
+  const event = getEventById(id)
+
+  if (!event) {
+    return (
+      <div className="empty-state">
+        <span className="empty-emoji" aria-hidden="true">🤷</span>
+        <h2>Etkinlik bulunamadı</h2>
+        <p>Aradığın etkinlik kaldırılmış ya da hiç var olmamış olabilir.</p>
+        <Link to="/" className="btn btn-primary">
+          Etkinliklere dön
+        </Link>
+      </div>
+    )
+  }
+
+  const category = getCategory(event.category)
+  const joined = isJoined(event.id)
+  const attending = event.attendees + (joined ? 1 : 0)
+  const remaining = event.capacity - attending
+  const percent = Math.min(100, Math.round((attending / event.capacity) * 100))
+
+  return (
+    <div className="page detail-page">
+      <Link to="/" className="back-link">
+        ← Tüm etkinlikler
+      </Link>
+
+      <div className="detail-grid">
+        <article>
+          <div className="detail-media" data-category={event.category}>
+            <span aria-hidden="true">{category?.emoji ?? '📅'}</span>
+          </div>
+          <div className="detail-header">
+            <span className="event-card-badge">{category?.name}</span>
+            <h1>{event.title}</h1>
+          </div>
+
+          <div className="detail-meta">
+            <div className="meta-item">
+              <span className="meta-label">Tarih</span>
+              <span className="meta-value">{formatDateLong(event.date)}</span>
+            </div>
+            <div className="meta-item">
+              <span className="meta-label">Saat</span>
+              <span className="meta-value">{formatTime(event.date)}</span>
+            </div>
+            <div className="meta-item">
+              <span className="meta-label">Yer</span>
+              <span className="meta-value">{event.location}</span>
+            </div>
+            <div className="meta-item">
+              <span className="meta-label">Düzenleyen</span>
+              <span className="meta-value">{event.organizer}</span>
+            </div>
+          </div>
+
+          <div className="detail-description">
+            {event.description.split('\n\n').map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
+        </article>
+
+        <aside className="detail-aside">
+          <div className="join-card">
+            <h2>Katılım</h2>
+            <div className="join-stats">
+              <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Doluluk oranı">
+                <div className="progress-bar" style={{ width: `${percent}%` }} />
+              </div>
+              <p>
+                <strong>{attending}</strong>/{event.capacity} kişi katılıyor
+              </p>
+              <p className="join-remaining">
+                {remaining <= 0 ? 'Kontenjan doldu' : `${remaining} kontenjan kaldı`}
+              </p>
+            </div>
+            {joined ? (
+              <button
+                type="button"
+                className="btn btn-outline btn-block"
+                onClick={() => toggleJoined(event.id)}
+              >
+                Katılımdan ayrıl
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary btn-block"
+                disabled={remaining <= 0}
+                onClick={() => toggleJoined(event.id)}
+              >
+                {remaining <= 0 ? 'Kontenjan doldu' : 'Katıl'}
+              </button>
+            )}
+            <p className="join-note">
+              Katılım bilgisi yalnızca bu cihazda saklanır.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}
