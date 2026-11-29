@@ -2,6 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import { getCategory, getEventById } from '../data/events.js'
 import { formatDateLong, formatTime } from '../utils/format.js'
 import { useJoinedEvents } from '../context/JoinedEventsContext.jsx'
+import { downloadEventIcs } from '../utils/calendar.js'
+import QrAttendance from '../components/QrAttendance.jsx'
 
 export default function EventDetail() {
   const { id } = useParams()
@@ -58,7 +60,14 @@ export default function EventDetail() {
             </div>
             <div className="meta-item">
               <span className="meta-label">Düzenleyen</span>
-              <span className="meta-value">{event.organizer}</span>
+              <span className="meta-value">
+                <Link
+                  to={`/kulup/${encodeURIComponent(event.organizer)}`}
+                  style={{ textDecoration: 'underline' }}
+                >
+                  {event.organizer}
+                </Link>
+              </span>
             </div>
           </div>
 
@@ -101,7 +110,21 @@ export default function EventDetail() {
                 {remaining <= 0 ? 'Kontenjan doldu' : 'Katıl'}
               </button>
             )}
-            <p className="join-note">
+
+            <button
+              type="button"
+              className="btn btn-outline btn-block"
+              style={{ marginTop: '0.75rem' }}
+              onClick={() => downloadEventIcs(event)}
+            >
+              📅 Takvime Ekle (.ics)
+            </button>
+
+            {joined && (
+              <QrAttendance eventId={event.id} eventTitle={event.title} />
+            )}
+
+            <p className="join-note" style={{ marginTop: '0.75rem' }}>
               Katılım bilgisi yalnızca bu cihazda saklanır.
             </p>
           </div>
