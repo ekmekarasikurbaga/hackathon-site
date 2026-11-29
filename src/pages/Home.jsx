@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { EVENTS } from '../data/events.js'
 import Filters from '../components/Filters.jsx'
 import EventCard from '../components/EventCard.jsx'
+import RecommendedEvents from '../components/RecommendedEvents.jsx'
 
 const DEFAULT_FILTERS = { query: '', category: 'tumu', when: 'hepsi' }
 
@@ -55,6 +56,8 @@ export default function Home() {
           etkinlikleri keşfet, yerini ayır.
         </p>
       </section>
+
+      <RecommendedEvents allEvents={EVENTS} />
 
       <Filters
         value={filters}
